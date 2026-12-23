@@ -519,7 +519,7 @@ func templates() []map[string]any {
 
 func channels() []map[string]any {
 	return []map[string]any{
-		{"id": 1, "type": "email", "name": "Ops", "enabled": true, "last_delivery_at": nil, "last_delivery_ok": false},
+		{"id": 1, "type": "email", "name": "Ops", "enabled": true, "last_delivery_at": nil, "last_delivery_ok": false, "email_ack": true},
 		{"id": 2, "type": "slack", "name": "Alerts", "enabled": true, "last_delivery_at": nil, "last_delivery_ok": false},
 	}
 }

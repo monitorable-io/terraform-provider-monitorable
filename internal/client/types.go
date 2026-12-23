@@ -61,10 +61,11 @@ type AlertTemplate struct {
 // NotificationChannel is a notification channel; its settings are never
 // returned by the API.
 type NotificationChannel struct {
-	ID      int64  `json:"id"`
-	Type    string `json:"type"`
-	Name    string `json:"name"`
-	Enabled bool   `json:"enabled"`
+	ID       int64  `json:"id"`
+	Type     string `json:"type"`
+	Name     string `json:"name"`
+	Enabled  bool   `json:"enabled"`
+	EmailAck bool   `json:"email_ack"`
 }
 
 // MuteState is a server's mute state.

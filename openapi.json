@@ -52,6 +52,16 @@
           }
         }
       },
+      "PayloadTooLarge": {
+        "description": "payload_too_large: the request body is larger than 256 KiB (after decompression). Send a smaller body; retrying the same one fails the same way.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
       "PaymentRequired": {
         "description": "plan_limit_reached: the plan's limit for this resource is reached.",
         "content": {
@@ -174,6 +184,28 @@
           }
         }
       },
+      "google.protobuf.ListValue": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/google.protobuf.Value"
+        },
+        "description": "A JSON array whose elements may be any JSON value."
+      },
+      "google.protobuf.NullValue": {
+        "type": "string",
+        "title": "NullValue",
+        "enum": [
+          "NULL_VALUE"
+        ],
+        "description": "`NullValue` is a singleton enumeration to represent the null value for the\n `Value` type union.\n\n The JSON representation for `NullValue` is JSON `null`."
+      },
+      "google.protobuf.Struct": {
+        "type": "object",
+        "additionalProperties": {
+          "$ref": "#/components/schemas/google.protobuf.Value"
+        },
+        "description": "A JSON object whose property values may be any JSON value."
+      },
       "google.protobuf.Timestamp": {
         "type": [
           "string",
@@ -185,6 +217,30 @@
           "2024-12-25T12:00:00Z"
         ],
         "description": "A point in time in RFC 3339 format, with up to nanosecond precision. Output uses UTC (`Z`); input may use an offset from UTC. `null` when the field is unset."
+      },
+      "google.protobuf.Value": {
+        "oneOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "string"
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "array"
+          },
+          {
+            "type": "object",
+            "additionalProperties": true
+          }
+        ],
+        "description": "Any JSON value: `null`, number, string, boolean, array, or object."
       },
       "monitorable.api.v1.AcknowledgeIncidentRequest": {
         "type": "object",
@@ -272,6 +328,162 @@
         "additionalProperties": false,
         "description": "One alert rule of a template."
       },
+      "monitorable.api.v1.AlertRuleInput": {
+        "type": "object",
+        "properties": {
+          "rule_type": {
+            "type": "string",
+            "title": "rule_type",
+            "description": "The rule's type, one of those ListRuleTypes lists."
+          },
+          "enabled": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "title": "enabled",
+            "description": "False to switch the rule off. Default true."
+          },
+          "threshold": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "title": "threshold",
+            "format": "double",
+            "description": "The value to compare against, in the rule's unit. Default: the rule type's."
+          },
+          "window_minutes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "title": "window_minutes",
+            "format": "int32",
+            "description": "How many minutes the breach must hold. Default: the rule type's."
+          },
+          "max_notifications": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "title": "max_notifications",
+            "format": "int32",
+            "description": "The most notifications sent for one incident. Default: the rule type's."
+          },
+          "channel_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "title": "channel_ids",
+            "description": "The channels this rule notifies. Empty means the template's channels."
+          }
+        },
+        "title": "AlertRuleInput",
+        "additionalProperties": false,
+        "description": "One rule of a template to create."
+      },
+      "monitorable.api.v1.AlertRuleType": {
+        "type": "object",
+        "properties": {
+          "rule_type": {
+            "type": "string",
+            "title": "rule_type",
+            "description": "The type, as a rule names it, e.g. cpu_usage."
+          },
+          "summary": {
+            "type": "string",
+            "title": "summary",
+            "description": "What the rule measures, in a few words."
+          },
+          "kind": {
+            "type": "string",
+            "title": "kind",
+            "description": "threshold_window (a value held past a threshold for a window),\n state_condition (a state that holds) or delta_event (a counter that\n grows)."
+          },
+          "unit": {
+            "type": "string",
+            "title": "unit",
+            "description": "The unit of the threshold, e.g. %. Empty when it has none."
+          },
+          "applies_to": {
+            "type": "string",
+            "title": "applies_to",
+            "description": "What one incident of the rule is about: server, mount, disk, unit,\n container or port."
+          },
+          "needs_threshold": {
+            "type": "boolean",
+            "title": "needs_threshold",
+            "description": "True when a rule of this type takes a threshold."
+          },
+          "needs_window": {
+            "type": "boolean",
+            "title": "needs_window",
+            "description": "True when a rule of this type takes a window."
+          },
+          "threshold_min": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "title": "threshold_min",
+            "format": "double",
+            "description": "The lowest threshold accepted. Omitted when the rule has no threshold."
+          },
+          "threshold_max": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "title": "threshold_max",
+            "format": "double",
+            "description": "The highest threshold accepted. Omitted when the rule has no threshold."
+          },
+          "default_threshold": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "title": "default_threshold",
+            "format": "double",
+            "description": "The threshold a rule takes when none is given. Omitted when the rule has\n no threshold."
+          },
+          "default_window_minutes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "title": "default_window_minutes",
+            "format": "int32",
+            "description": "The window, in minutes, a rule takes when none is given. Omitted when the\n rule has no window."
+          },
+          "window_max_minutes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "title": "window_max_minutes",
+            "format": "int32",
+            "description": "The largest window, in minutes, the rule accepts. Omitted when any of\n window_minutes is accepted."
+          },
+          "default_enabled": {
+            "type": "boolean",
+            "title": "default_enabled",
+            "description": "True when a new template has the rule on."
+          },
+          "default_max_notifications": {
+            "type": "integer",
+            "title": "default_max_notifications",
+            "format": "int32",
+            "description": "The most notifications sent for one incident when none is given."
+          }
+        },
+        "title": "AlertRuleType",
+        "additionalProperties": false,
+        "description": "One alert rule type."
+      },
       "monitorable.api.v1.AlertTemplate": {
         "type": "object",
         "properties": {
@@ -295,7 +507,7 @@
             "type": "integer",
             "title": "reminder_interval_minutes",
             "format": "int32",
-            "description": "Minutes between reminders while an incident stays unacknowledged. 0 means\n no reminders."
+            "description": "Minutes between reminders while an incident stays unacknowledged (30 or\n more)."
           },
           "notify_on_resolve": {
             "type": "boolean",
@@ -453,6 +665,41 @@
         "additionalProperties": false,
         "description": "A Docker container."
       },
+      "monitorable.api.v1.CreateChannelRequest": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "title": "type",
+            "description": "The channel type: email, telegram, discord, slack, pagerduty, webhook or\n ntfy."
+          },
+          "name": {
+            "type": "string",
+            "title": "name",
+            "description": "The channel's name."
+          },
+          "config": {
+            "type": "object",
+            "title": "config",
+            "additionalProperties": {
+              "type": "string",
+              "title": "value"
+            },
+            "description": "The settings of the type. Never returned."
+          },
+          "email_ack": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "title": "email_ack",
+            "description": "Email channels only. Defaults to true."
+          }
+        },
+        "title": "CreateChannelRequest",
+        "additionalProperties": false,
+        "description": "A channel to create."
+      },
       "monitorable.api.v1.CreateServerRequest": {
         "type": "object",
         "properties": {
@@ -506,6 +753,96 @@
         "title": "CreateServerResponse",
         "additionalProperties": false,
         "description": "The new server and the means to install its agent."
+      },
+      "monitorable.api.v1.CreateTemplateRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "name",
+            "description": "The template's name, 1 to 255 characters, unique in the organization."
+          },
+          "reminder_interval_minutes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "title": "reminder_interval_minutes",
+            "format": "int32",
+            "description": "Minutes between reminders while an incident stays unacknowledged: 30 or\n more, default 360. For a single notification per incident set a rule's\n max_notifications to 1."
+          },
+          "notify_on_resolve": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "title": "notify_on_resolve",
+            "description": "True to notify when an incident resolves. Default true."
+          },
+          "escalate_after_minutes": {
+            "type": "integer",
+            "title": "escalate_after_minutes",
+            "format": "int32",
+            "description": "Minutes after which an unacknowledged firing incident notifies the\n escalation channels: 0 (off) or 5 to 1440."
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/monitorable.api.v1.AlertRuleInput"
+            },
+            "title": "rules",
+            "description": "The rules to set. A rule type may be named once; the types not named take\n their defaults."
+          },
+          "channel_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "title": "channel_ids",
+            "description": "The channels notified by rules that do not name their own."
+          },
+          "escalation_channel_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "title": "escalation_channel_ids",
+            "description": "The channels notified on escalation. At least one when\n escalate_after_minutes is not 0."
+          }
+        },
+        "title": "CreateTemplateRequest",
+        "additionalProperties": false,
+        "description": "A template to create."
+      },
+      "monitorable.api.v1.CreateTemplateResponse": {
+        "type": "object",
+        "properties": {
+          "template": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/monitorable.api.v1.AlertTemplate"
+              }
+            ],
+            "title": "template",
+            "description": "The template, with every rule type."
+          },
+          "notifies": {
+            "type": "integer",
+            "title": "notifies",
+            "format": "int32",
+            "description": "How many channels a firing alert of the template reaches now: the\n channels it names and those of its enabled rules that are sending,\n without the escalation channels."
+          },
+          "warning": {
+            "type": "string",
+            "title": "warning",
+            "description": "Says why the template reaches nobody or opens no alerts. Empty when it\n does neither. A template that does is still created."
+          }
+        },
+        "title": "CreateTemplateResponse",
+        "additionalProperties": false,
+        "description": "The template that was created."
       },
       "monitorable.api.v1.CurrentCpu": {
         "type": "object",
@@ -846,7 +1183,7 @@
           "kind": {
             "type": "string",
             "title": "kind",
-            "description": "What the attempt was: fire, resolve, reminder, escalation, or a note that\n nothing was sent: muted, no_channels, suppressed (daily cap reached)."
+            "description": "What the attempt was: fire, resolve, reminder, escalation, or a note that\n nothing was sent: muted, no_channels, suppressed (daily cap reached),\n paused (the plan does not cover the channel)."
           },
           "success": {
             "type": "boolean",
@@ -861,6 +1198,11 @@
             ],
             "title": "sent_at",
             "description": "When the attempt was made."
+          },
+          "paused_reason_text": {
+            "type": "string",
+            "title": "paused_reason_text",
+            "description": "Why the channel was not sent, as it read at the time. Set only when kind\n is paused."
           }
         },
         "title": "Delivery",
@@ -1005,6 +1347,56 @@
         "title": "EnrollResponse",
         "additionalProperties": false,
         "description": "The enrolled server and the agent key to install on the host."
+      },
+      "monitorable.api.v1.EventActor": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "title": "type",
+            "description": "user, api_key or connected_app; empty when the event has no actor."
+          },
+          "name": {
+            "type": "string",
+            "title": "name",
+            "description": "The person's name, or the key's name. A person with no display name shows\n as their email to admin-role keys only; for a member-role key it is empty."
+          },
+          "app": {
+            "type": "string",
+            "title": "app",
+            "description": "The app's name, for connected_app only."
+          }
+        },
+        "title": "EventActor",
+        "additionalProperties": false,
+        "description": "Who made a change."
+      },
+      "monitorable.api.v1.EventCoverage": {
+        "type": "object",
+        "properties": {
+          "fact": {
+            "type": "string",
+            "title": "fact",
+            "description": "The kind of fact: actions, template_edits, channel_edits, units,\n containers, agent_version, server_details, reboots or ports."
+          },
+          "status": {
+            "type": "string",
+            "title": "status",
+            "description": "since (recorded from the time in since) or not_recorded."
+          },
+          "since": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/google.protobuf.Timestamp"
+              }
+            ],
+            "title": "since",
+            "description": "From when it is recorded; set when status is since."
+          }
+        },
+        "title": "EventCoverage",
+        "additionalProperties": false,
+        "description": "Whether one kind of fact is recorded."
       },
       "monitorable.api.v1.GetAgentCommandsRequest": {
         "type": "object",
@@ -1227,7 +1619,7 @@
           "acked_by": {
             "type": "string",
             "title": "acked_by",
-            "description": "Who acknowledged it: the API key's name when acked_by_api_key is true,\n else the user's name (or email). Empty when not acknowledged."
+            "description": "Who acknowledged it: the API key's name when acked_by_api_key is true, the\n email channel's name when acked_by_channel is true (empty when that channel\n was deleted), else the user's name. A user with no display name shows as\n their email, to admin-role keys only (member emails are admin-only); for\n any other key it is empty. Empty when not acknowledged."
           },
           "acked_by_api_key": {
             "type": "boolean",
@@ -1272,6 +1664,11 @@
             "type": "boolean",
             "title": "server_muted",
             "description": "True while the server's alerts are muted."
+          },
+          "acked_by_channel": {
+            "type": "boolean",
+            "title": "acked_by_channel",
+            "description": "True when the incident was acknowledged from an alert email. acked_by is\n then the email channel's name, or empty when that channel was deleted."
           }
         },
         "title": "Incident",
@@ -1425,6 +1822,37 @@
         "additionalProperties": false,
         "description": "The organization's members."
       },
+      "monitorable.api.v1.ListRuleTypesRequest": {
+        "type": "object",
+        "title": "ListRuleTypesRequest",
+        "additionalProperties": false,
+        "description": "Lists rule types; takes no arguments."
+      },
+      "monitorable.api.v1.ListRuleTypesResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/monitorable.api.v1.AlertRuleType"
+            },
+            "title": "data",
+            "description": "The rule types, in catalogue order."
+          },
+          "window_minutes": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "title": "window_minutes",
+            "description": "The windows, in minutes, a rule may use (a rule may allow fewer: see\n window_max_minutes)."
+          }
+        },
+        "title": "ListRuleTypesResponse",
+        "additionalProperties": false,
+        "description": "The alert rule types."
+      },
       "monitorable.api.v1.ListServerContainersRequest": {
         "type": "object",
         "properties": {
@@ -1484,6 +1912,83 @@
         "title": "ListServerDisksResponse",
         "additionalProperties": false,
         "description": "The server's physical disks."
+      },
+      "monitorable.api.v1.ListServerEventsRequest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "id",
+            "format": "int32",
+            "description": "The server's id."
+          },
+          "since": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/google.protobuf.Timestamp"
+              }
+            ],
+            "title": "since",
+            "description": "Only events at or after this time (RFC 3339)."
+          },
+          "until": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/google.protobuf.Timestamp"
+              }
+            ],
+            "title": "until",
+            "description": "Only events before this time (RFC 3339). Must be after since."
+          },
+          "kind": {
+            "type": "string",
+            "title": "kind",
+            "description": "Only events of this kind: template_changed, alerts_muted, alerts_unmuted,\n server_renamed or agent_key_rotated; any other value is a 400. Empty\n returns every kind."
+          },
+          "limit": {
+            "type": "integer",
+            "title": "limit",
+            "format": "int32",
+            "description": "Page size: 1-100, default 25; values above 100 are clamped to 100."
+          },
+          "cursor": {
+            "type": "string",
+            "title": "cursor",
+            "description": "The next_cursor of the previous page. Empty for the first page."
+          }
+        },
+        "title": "ListServerEventsRequest",
+        "additionalProperties": false,
+        "description": "Identifies the server whose change record to list, and narrows it."
+      },
+      "monitorable.api.v1.ListServerEventsResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/monitorable.api.v1.ServerEvent"
+            },
+            "title": "data",
+            "description": "The events of this page, newest first."
+          },
+          "next_cursor": {
+            "type": "string",
+            "title": "next_cursor",
+            "description": "Pass as cursor to get the next page. Empty on the last page."
+          },
+          "coverage": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/monitorable.api.v1.EventCoverage"
+            },
+            "title": "coverage",
+            "description": "What is recorded and since when, for each kind of fact. The same on every\n page."
+          }
+        },
+        "title": "ListServerEventsResponse",
+        "additionalProperties": false,
+        "description": "One page of a server's change record."
       },
       "monitorable.api.v1.ListServerPortsRequest": {
         "type": "object",
@@ -1936,6 +2441,45 @@
             "type": "boolean",
             "title": "last_delivery_ok",
             "description": "True when that delivery succeeded. false when it failed or there is none."
+          },
+          "state": {
+            "type": "string",
+            "title": "state",
+            "description": "Whether the channel sends right now: sending, paused (enabled, but the\n organization's plan does not cover it, or the email recipient\n unsubscribed) or disabled (switched off). Empty when the plan check could\n not run."
+          },
+          "paused_reason": {
+            "type": "string",
+            "title": "paused_reason",
+            "description": "Why the channel is paused: channel_type, recipient_not_member,\n channel_limit or recipient_unsubscribed. Empty unless state is paused."
+          },
+          "paused_reason_text": {
+            "type": "string",
+            "title": "paused_reason_text",
+            "description": "A sentence saying why the channel is paused and, for a plan reason, which\n plan covers it.\n Empty unless state is paused."
+          },
+          "recipient_not_member": {
+            "type": "boolean",
+            "title": "recipient_not_member",
+            "description": "Email channels only: true when the address is not that of any current\n member of the organization."
+          },
+          "last_test_at": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/google.protobuf.Timestamp"
+              }
+            ],
+            "title": "last_test_at",
+            "description": "When the channel was last tested. null when it never was."
+          },
+          "last_test_ok": {
+            "type": "boolean",
+            "title": "last_test_ok",
+            "description": "True when the provider accepted that test message; it does not mean a\n person received it. false when it failed or there is none."
+          },
+          "email_ack": {
+            "type": "boolean",
+            "title": "email_ack",
+            "description": "Email channels only: true when the recipient can acknowledge an alert\n from its email, without signing in."
           }
         },
         "title": "NotificationChannel",
@@ -2225,6 +2769,86 @@
         "additionalProperties": false,
         "description": "A monitored server."
       },
+      "monitorable.api.v1.ServerEvent": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/google.protobuf.Timestamp"
+              }
+            ],
+            "title": "at",
+            "description": "When it happened."
+          },
+          "kind": {
+            "type": "string",
+            "title": "kind",
+            "description": "template_changed, alerts_muted, alerts_unmuted, server_renamed or\n agent_key_rotated."
+          },
+          "entity": {
+            "type": "string",
+            "title": "entity",
+            "description": "The unit, container or port the event is about; empty for actions on the\n server (every kind written today)."
+          },
+          "precision_seconds": {
+            "type": "integer",
+            "title": "precision_seconds",
+            "format": "int32",
+            "description": "How exact at is, in seconds."
+          },
+          "source": {
+            "type": "string",
+            "title": "source",
+            "description": "Where the change came from: dashboard or api."
+          },
+          "actor": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/monitorable.api.v1.EventActor"
+              }
+            ],
+            "title": "actor",
+            "description": "Who made the change."
+          },
+          "detail": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/google.protobuf.Struct"
+              }
+            ],
+            "title": "detail",
+            "description": "What changed, by kind. For alerts_muted, until is the end of a timed mute;\n for template_changed, from and to name the templates."
+          },
+          "count": {
+            "type": "integer",
+            "title": "count",
+            "format": "int32",
+            "description": "How many identical changes this event stands for."
+          },
+          "first_at": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/google.protobuf.Timestamp"
+              }
+            ],
+            "title": "first_at",
+            "description": "The first of those changes (null for a single change)."
+          },
+          "last_at": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/google.protobuf.Timestamp"
+              }
+            ],
+            "title": "last_at",
+            "description": "The last of those changes (null for a single change)."
+          }
+        },
+        "title": "ServerEvent",
+        "additionalProperties": false,
+        "description": "One change to a server."
+      },
       "monitorable.api.v1.ServerMetadata": {
         "type": "object",
         "properties": {
@@ -2465,11 +3089,120 @@
             "title": "template_id",
             "format": "int32",
             "description": "The id that was requested: 0 means the server follows the organization's\n default template."
+          },
+          "previous_template": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/monitorable.api.v1.TemplateRef"
+              }
+            ],
+            "title": "previous_template",
+            "description": "The template the server followed before this call."
+          },
+          "template": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/monitorable.api.v1.TemplateRef"
+              }
+            ],
+            "title": "template",
+            "description": "The template the server follows now (the default template for 0)."
+          },
+          "notifies": {
+            "type": "integer",
+            "title": "notifies",
+            "format": "int32",
+            "description": "How many channels a firing alert of that template reaches now: the\n channels it names and those of its enabled rules that are sending,\n without the escalation channels."
+          },
+          "warning": {
+            "type": "string",
+            "title": "warning",
+            "description": "Says why the template reaches nobody or opens no alerts. Empty when it\n does neither."
           }
         },
         "title": "SetServerAlertTemplateResponse",
         "additionalProperties": false,
         "description": "The assignment that was made."
+      },
+      "monitorable.api.v1.TemplateRef": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "id",
+            "format": "int32",
+            "description": "The template's id."
+          },
+          "name": {
+            "type": "string",
+            "title": "name",
+            "description": "The template's name."
+          },
+          "is_default": {
+            "type": "boolean",
+            "title": "is_default",
+            "description": "True for the organization's default template."
+          }
+        },
+        "title": "TemplateRef",
+        "additionalProperties": false,
+        "description": "A template, by id and name."
+      },
+      "monitorable.api.v1.TestChannelRequest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "id",
+            "format": "int32",
+            "description": "The channel's id."
+          }
+        },
+        "title": "TestChannelRequest",
+        "additionalProperties": false,
+        "description": "The channel to test."
+      },
+      "monitorable.api.v1.TestChannelResponse": {
+        "type": "object",
+        "properties": {
+          "channel_id": {
+            "type": "integer",
+            "title": "channel_id",
+            "format": "int32",
+            "description": "The channel that was tested."
+          },
+          "ok": {
+            "type": "boolean",
+            "title": "ok",
+            "description": "True when the provider accepted the notification. It does not mean a\n person received it."
+          },
+          "failure": {
+            "type": "string",
+            "title": "failure",
+            "description": "Why the test failed: destination_not_allowed, redirect_refused,\n timed_out, http_status or failed. Empty when ok."
+          },
+          "http_status": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "title": "http_status",
+            "format": "int32",
+            "description": "The HTTP status the destination answered, with failure http_status."
+          },
+          "tested_at": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/google.protobuf.Timestamp"
+              }
+            ],
+            "title": "tested_at",
+            "description": "When the test was sent."
+          }
+        },
+        "title": "TestChannelResponse",
+        "additionalProperties": false,
+        "description": "What a test came to."
       },
       "monitorable.api.v1.UnacknowledgeIncidentRequest": {
         "type": "object",
@@ -2611,6 +3344,40 @@
         }
       }
     },
+    "/v1/alert-rule-types": {
+      "get": {
+        "tags": [
+          "monitorable.api.v1.AlertsService"
+        ],
+        "summary": "ListRuleTypes",
+        "description": "Lists the alert rule types a template can hold: what each measures, its\n unit, what it applies to, and its default threshold and window. Requires\n alerts:read.",
+        "operationId": "monitorable.api.v1.AlertsService.ListRuleTypes",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/monitorable.api.v1.ListRuleTypesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
     "/v1/alert-templates": {
       "get": {
         "tags": [
@@ -2641,6 +3408,60 @@
           },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "monitorable.api.v1.AlertsService"
+        ],
+        "summary": "CreateTemplate",
+        "description": "Creates an alert template. Rule types that are not named take their\n defaults; a named rule is on unless enabled is false, and its missing\n threshold or window takes the default. The answer says how many channels\n the template reaches now. A template cannot be changed or removed through\n the API. Requires setup:write and an admin-role key.",
+        "operationId": "monitorable.api.v1.AlertsService.CreateTemplate",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/monitorable.api.v1.CreateTemplateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/monitorable.api.v1.CreateTemplateResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
           }
         }
       }
@@ -2695,6 +3516,9 @@
           },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
           },
           "402": {
             "$ref": "#/components/responses/PaymentRequired"
@@ -2886,6 +3710,9 @@
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
           },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
           "404": {
             "$ref": "#/components/responses/NotFound"
           },
@@ -2938,6 +3765,9 @@
           },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -3012,6 +3842,144 @@
           },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "monitorable.api.v1.AlertsService"
+        ],
+        "summary": "CreateChannel",
+        "description": "Creates a notification channel. config holds the settings of the type:\n email: to; telegram: bot_token, chat_id; discord and slack: webhook_url;\n pagerduty: routing_key; webhook: url; ntfy: topic and optionally server.\n The answer never holds the settings, and nothing in the API returns,\n changes or removes them afterwards. A new channel is on no alert template\n until someone puts it on one. Accepts Idempotency-Key: a repeat of the same\n call within 24 hours answers the first channel, or not_found if a person\n removed it since; to create it again, change the name. Requires setup:write\n and an admin-role key.",
+        "operationId": "monitorable.api.v1.AlertsService.CreateChannel",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/monitorable.api.v1.CreateChannelRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Idempotency-Key replay: the channel as it is now",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/monitorable.api.v1.NotificationChannel"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created. The settings are never returned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/monitorable.api.v1.NotificationChannel"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "402": {
+            "$ref": "#/components/responses/PaymentRequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "A client-chosen key of at most 64 characters. Replays with the same key and body within 24 h answer 200 with the same channel as it is now (404 when it has been removed) and never hold the settings of the channel.",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            }
+          }
+        ]
+      }
+    },
+    "/v1/notification-channels/{id}:test": {
+      "post": {
+        "tags": [
+          "monitorable.api.v1.AlertsService"
+        ],
+        "summary": "TestChannel",
+        "description": "Sends one test notification through a channel and says whether the\n provider accepted it. ok true does not mean a person received it. A\n channel can be tested once a minute, and the organization's owner has a\n daily limit of tests, shared by every organization they own. Requires\n setup:write and an admin-role key.",
+        "operationId": "monitorable.api.v1.AlertsService.TestChannel",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The channel's id.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "id",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/monitorable.api.v1.TestChannelResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
           }
         }
       }
@@ -3161,7 +4129,7 @@
           "monitorable.api.v1.ServersService"
         ],
         "summary": "Create",
-        "description": "Registers a new server and returns its agent key, shown once, with the\n install command. Answers 201. Requires servers:write and an admin-role\n key. Send an Idempotency-Key header (at most 64 characters) to make\n retries safe: a retry with the same key and name answers 200 with the same\n server, without the key (see recovery), and creates nothing. While the\n first request is still running, a retry with the same key answers 503\n idempotency_unavailable: wait a moment and retry.",
+        "description": "Registers a new server and returns its agent key, shown once, with the\n install command. Answers 201. Requires servers:write or setup:write and\n an admin-role key. Send an Idempotency-Key header (at most 64 characters) to make\n retries safe: a retry with the same key and name answers 200 with the same\n server, without the key (see recovery), and creates nothing. While the\n first request is still running, a retry with the same key answers 503\n idempotency_unavailable: wait a moment and retry.",
         "operationId": "monitorable.api.v1.ServersService.Create",
         "requestBody": {
           "content": {
@@ -3206,8 +4174,14 @@
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
           },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
           "402": {
             "$ref": "#/components/responses/PaymentRequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
           },
           "422": {
             "$ref": "#/components/responses/UnprocessableEntity"
@@ -3221,7 +4195,7 @@
             "name": "Idempotency-Key",
             "in": "header",
             "required": false,
-            "description": "A client-chosen key of at most 64 characters. Replays with the same key and body within 24 h answer 200 with the same server and no key material.",
+            "description": "A client-chosen key of at most 64 characters. Replays with the same key and body within 24 h answer 200 with the same server and no key material (404 when it has been deleted).",
             "schema": {
               "type": "string",
               "maxLength": 64
@@ -3383,6 +4357,9 @@
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
           },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
           "404": {
             "$ref": "#/components/responses/NotFound"
           }
@@ -3433,6 +4410,9 @@
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
           },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
           "404": {
             "$ref": "#/components/responses/NotFound"
           }
@@ -3445,7 +4425,7 @@
           "monitorable.api.v1.AlertsService"
         ],
         "summary": "SetServerAlertTemplate",
-        "description": "Assigns an alert template to a server. A template_id of 0 resets the\n server to the organization's default template. An unknown template (or\n one of another organization) answers 404. Requires alerts:write and an\n admin-role key.",
+        "description": "Assigns an alert template to a server. A template_id of 0 resets the\n server to the organization's default template. An unknown template (or\n one of another organization) answers 404. The answer names the template\n the server followed before and the one it follows now, and says how many\n channels a firing alert of that template reaches; it warns, and never\n refuses, when the template reaches nobody or has every rule switched off.\n Requires alerts:write or setup:write and an admin-role key.",
         "operationId": "monitorable.api.v1.AlertsService.SetServerAlertTemplate",
         "parameters": [
           {
@@ -3503,6 +4483,9 @@
           },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -3583,6 +4566,9 @@
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
           },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
           "404": {
             "$ref": "#/components/responses/NotFound"
           }
@@ -3632,6 +4618,9 @@
           },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -3717,6 +4706,110 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/monitorable.api.v1.ListServerDisksResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/v1/servers/{id}/events": {
+      "get": {
+        "tags": [
+          "monitorable.api.v1.ServersService"
+        ],
+        "summary": "ListEvents",
+        "description": "Lists what changed on a server, newest first: alert mutes and unmutes,\n alert-template changes, renames and agent-key replacements, each with who\n made it. Kept 90 days. coverage says, for each kind of fact, whether it is\n recorded and since when; read it before treating an empty list as \"nothing\n changed\". A timed mute ends by itself and leaves no event: the alerts_muted\n event carries its end in detail.until. Requires servers:read.",
+        "operationId": "monitorable.api.v1.ServersService.ListEvents",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The server's id.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "id",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "description": "Only events at or after this time (RFC 3339).",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "2023-01-15T01:30:15.01Z",
+                "2024-12-25T12:00:00Z"
+              ],
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "until",
+            "in": "query",
+            "description": "Only events before this time (RFC 3339). Must be after since.",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "2023-01-15T01:30:15.01Z",
+                "2024-12-25T12:00:00Z"
+              ],
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "description": "Only events of this kind: template_changed, alerts_muted, alerts_unmuted,\n server_renamed or agent_key_rotated; any other value is a 400. Empty\n returns every kind.",
+            "schema": {
+              "type": "string",
+              "title": "kind"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Page size: 1-100, default 25; values above 100 are clamped to 100.",
+            "schema": {
+              "type": "integer",
+              "title": "limit",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "The next_cursor of the previous page. Empty for the first page.",
+            "schema": {
+              "type": "string",
+              "title": "cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/monitorable.api.v1.ListServerEventsResponse"
                 }
               }
             }
