@@ -27,10 +27,11 @@ type notificationChannelsDataSource struct {
 }
 
 type notificationChannelModel struct {
-	ID      types.String `tfsdk:"id"`
-	Type    types.String `tfsdk:"type"`
-	Name    types.String `tfsdk:"name"`
-	Enabled types.Bool   `tfsdk:"enabled"`
+	ID       types.String `tfsdk:"id"`
+	Type     types.String `tfsdk:"type"`
+	Name     types.String `tfsdk:"name"`
+	Enabled  types.Bool   `tfsdk:"enabled"`
+	EmailAck types.Bool   `tfsdk:"email_ack"`
 }
 
 type notificationChannelsModel struct {
@@ -49,6 +50,7 @@ func (d *notificationChannelsDataSource) Schema(_ context.Context, _ datasource.
 	const typeDesc = "The channel type as the API reports it, for example `email` or `slack`."
 	const nameDesc = "The channel's name."
 	const enabledDesc = "Whether the channel currently receives notifications."
+	const emailAckDesc = "Email channels only: whether the recipient can acknowledge an alert from its email."
 	resp.Schema = schema.Schema{
 		Description:         desc,
 		MarkdownDescription: desc,
@@ -56,10 +58,11 @@ func (d *notificationChannelsDataSource) Schema(_ context.Context, _ datasource.
 			"channels": schema.ListNestedAttribute{
 				Computed: true, Description: listDesc, MarkdownDescription: listDesc,
 				NestedObject: schema.NestedAttributeObject{Attributes: map[string]schema.Attribute{
-					"id":      schema.StringAttribute{Computed: true, Description: idDesc, MarkdownDescription: idDesc},
-					"type":    schema.StringAttribute{Computed: true, Description: typeDesc, MarkdownDescription: typeDesc},
-					"name":    schema.StringAttribute{Computed: true, Description: nameDesc, MarkdownDescription: nameDesc},
-					"enabled": schema.BoolAttribute{Computed: true, Description: enabledDesc, MarkdownDescription: enabledDesc},
+					"id":        schema.StringAttribute{Computed: true, Description: idDesc, MarkdownDescription: idDesc},
+					"type":      schema.StringAttribute{Computed: true, Description: typeDesc, MarkdownDescription: typeDesc},
+					"name":      schema.StringAttribute{Computed: true, Description: nameDesc, MarkdownDescription: nameDesc},
+					"enabled":   schema.BoolAttribute{Computed: true, Description: enabledDesc, MarkdownDescription: enabledDesc},
+					"email_ack": schema.BoolAttribute{Computed: true, Description: emailAckDesc, MarkdownDescription: emailAckDesc},
 				}},
 			},
 		},
@@ -79,10 +82,11 @@ func (d *notificationChannelsDataSource) Read(ctx context.Context, _ datasource.
 	state := notificationChannelsModel{Channels: make([]notificationChannelModel, 0, len(all))}
 	for _, c := range all {
 		state.Channels = append(state.Channels, notificationChannelModel{
-			ID:      types.StringValue(idString(c.ID)),
-			Type:    types.StringValue(c.Type),
-			Name:    types.StringValue(c.Name),
-			Enabled: types.BoolValue(c.Enabled),
+			ID:       types.StringValue(idString(c.ID)),
+			Type:     types.StringValue(c.Type),
+			Name:     types.StringValue(c.Name),
+			Enabled:  types.BoolValue(c.Enabled),
+			EmailAck: types.BoolValue(c.EmailAck),
 		})
 	}
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)

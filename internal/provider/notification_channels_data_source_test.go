@@ -22,9 +22,12 @@ func TestNotificationChannelsDataSource(t *testing.T) {
 				resource.TestCheckResourceAttr(channelsDSAddr, "channels.0.type", "email"),
 				resource.TestCheckResourceAttr(channelsDSAddr, "channels.0.name", "Ops"),
 				resource.TestCheckResourceAttr(channelsDSAddr, "channels.0.enabled", "true"),
+				resource.TestCheckResourceAttr(channelsDSAddr, "channels.0.email_ack", "true"),
 				resource.TestCheckResourceAttr(channelsDSAddr, "channels.1.id", "2"),
 				resource.TestCheckResourceAttr(channelsDSAddr, "channels.1.type", "slack"),
 				resource.TestCheckResourceAttr(channelsDSAddr, "channels.1.name", "Alerts"),
+				// The fake leaves the key out here, as an API older than the field does.
+				resource.TestCheckResourceAttr(channelsDSAddr, "channels.1.email_ack", "false"),
 			),
 		}},
 	})

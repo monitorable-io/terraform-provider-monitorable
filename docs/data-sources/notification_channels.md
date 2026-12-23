@@ -33,6 +33,7 @@ output "enabled_channel_names" {
 
 Read-Only:
 
+- `email_ack` (Boolean) Email channels only: whether the recipient can acknowledge an alert from its email.
 - `enabled` (Boolean) Whether the channel currently receives notifications.
 - `id` (String) The channel id, a decimal integer.
 - `name` (String) The channel's name.
